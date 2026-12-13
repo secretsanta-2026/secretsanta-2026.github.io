@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<!-- version 2026-12-13 21h45 -->
 <title>Secret Santa</title>
 <meta property="og:title" content="Secret Santa">
 <meta property="og:description" content="Clique sur ton nom pour faire ton tirage.">
@@ -47,8 +46,6 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
 #roue .pile>div{height:1.6em;display:flex;align-items:center;justify-content:center}
 #gerbe{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 #consigne{max-width:min(900px,90vw);margin-top:3vh}
-.repas{margin-top:3vh}
-#repas2{color:var(--ja)}
 </style>
 <div id="neige" aria-hidden="true"></div>
 <div id="gerbe" aria-hidden="true"></div>
@@ -67,7 +64,6 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
     <div id="t-lead" class="ph s1 hide"></div>
     <div id="roue" class="s3 ja hide" aria-live="polite"><div class="pile"></div></div>
     <div id="consigne" class="ph s4 hide"></div>
-    <a id="repas2" class="repas lien ph s2 ja hide" href="https://docs.google.com/spreadsheets/d/1gxLIR5tgAZEoVDowdWI7E1PBSxwM9JsLBgxfGG60gBw/edit" target="_blank" rel="noopener"></a>
     <button id="pasmoi" class="lien ph s4"></button>
   </div>
   <!-- 3. message -->
@@ -173,13 +169,13 @@ async function tirage(g){
   if(OUT.has(g))return message("out");
   vue("v-tirage");
   say($("t-hello"),TX("hello"));say($("t-nom"),SALUT(g));say($("go-txt"),TX("btn"));say($("pasmoi"),TX("pasmoi"));$("pasmoi").classList.remove("hide");
-  for(const id of["t-lead","roue","consigne","repas2"])$(id).classList.add("hide");
+  for(const id of["t-lead","roue","consigne"])$(id).classList.add("hide");
   $("go").classList.remove("hide");requestAnimationFrame(()=>cadre($("go")));
   const t=await cible(g),vu=store.get("ss26-vu-"+g);
   const montrer=anim=>{
     $("go").classList.add("hide");$("t-lead").classList.remove("hide");
     say($("t-lead"),TX(vu!==null&&+vu!==t?"lead2":"lead"));
-    const fin=()=>{store.set("ss26-vu-"+g,String(t));store.set("ss26-moi",String(g));$("pasmoi").classList.add("hide");$("consigne").classList.remove("hide");say($("consigne"),TX("consigne"));$("repas2").classList.remove("hide")};
+    const fin=()=>{store.set("ss26-vu-"+g,String(t));store.set("ss26-moi",String(g));$("pasmoi").classList.add("hide");$("consigne").classList.remove("hide");say($("consigne"),TX("consigne"))};
     if(anim)roue(t,fin);else{const w=$("roue");w.classList.remove("hide");w.querySelector(".pile").innerHTML=`<div class="ph">${ph(P[t])}</div>`;w.querySelector(".pile").style.transform="";w.setAttribute("aria-label",P[t]);fin()}
   };
   $("go").onclick=()=>montrer(true);
@@ -190,7 +186,6 @@ $("pasmoi").onclick=()=>{store.del("ss26-moi");liste()};
 function message(k){vue("v-msg");say($("m-txt"),TX(k));$("m-ret").classList.add("hide");}
 $("m-ret").onclick=()=>{store.del("ss26-moi");liste()};
 
-for(const a of document.querySelectorAll(".repas"))say(a,TX("repas"));
 neige();
 const moi=store.get("ss26-moi");
 moi!==null&&+moi<N?tirage(+moi):liste();
